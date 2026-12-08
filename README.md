@@ -14,6 +14,10 @@ _A mostly reasonable set of guidelines and best practices for general developmen
 
 ### [C#](./src/csharp)
 
+- [Domain](./src/csharp/domain)
+- [Tests](./src/csharp/tests)
+- [Review](./src/csharp/review)
+
 ### [JavaScript](./src/javascript)
 
 - [React](./src/javascript/react)
