@@ -32,6 +32,25 @@ Use comments sparingly and only when there is unusual behaviour that needs expla
 
 Avoid line-by-line commentary; code should be self-documenting and easy for other developers to understand. Comments simply get in the way of reading code, add an unnecessary overhead during refactoring, and very easily fall out-of-date.
 
+### _Brace every type declaration_
+
+A type declaration always has a brace body, and an empty one is written on two lines.
+Constructors are written out below the properties, never as primary constructors.
+
+DO:
+
+```csharp
+public sealed record EndPatrolResult
+{ }
+```
+
+DON'T:
+
+```csharp
+public sealed record EndPatrolResult;
+public sealed record PatrolStop(string Name);
+```
+
 ## Formatting
 
 ### _Structure_
@@ -237,6 +256,59 @@ DON'T:
 var strUsername = "batman";
 ```
 
+### _Name time values by what they are_
+
+A time value's name says which kind of time it holds, and keeps that name from the contract to the database.
+
+| Kind | Name | Example |
+| --- | --- | --- |
+| A moment | ends in `At` | `CreatedAt`, `StartAt`, `ExpiresAt` |
+| A revision, a point in a record's history | ends in `Revision` | `PatrolRevision`, `AppliedRevision` |
+| The moment an operation takes effect | `At`, beside the `by` who acts | `Confirm(by: authority, at: now)` |
+| A wall-clock value, read in a time zone | the moment's name prefixed with `Local` | `LocalDate`, `LocalStartAt` |
+| A time zone | `TimeZone`, an IANA name | `"Europe/London"` |
+| A length as a number | ends in `In` and its unit | `GranularityInMinutes` |
+| A length as a `Duration` or `TimeSpan` | what it measures, no unit | `Retention` |
+| The bounds of an inclusive range | ends in `From` and `To` | `StartFrom`, `LocalDateTo` |
+| A strict bound | ends in `After` or `Before` | `EndAfter` |
+
+```csharp
+public sealed record PatrolResponse
+{
+  public required DateTimeOffset StartAt { get; init; }
+  public required TimeOnly LocalStartAt { get; init; }
+  public required string TimeZone { get; init; }
+  public required int LengthInMinutes { get; init; }
+}
+```
+
+A time value type names its own parts by their role, as the type already says what the time is: a range's `From` and `To`, a zoned moment's `Local` and `Instant`. A shared library keeps the vocabulary of the protocol it wraps, such as an outbox entry's `NotBefore`.
+
+`Local` is not Hungarian notation: a moment and its wall-clock reading are two values that often sit side by side, and the prefix tells them apart where a JSON client sees only strings.
+
+### _Name a factory by what it does_
+
+A factory that reads text into a value is `Parse`, and one that assembles a value from typed parts is `Create`.
+Either returns an `Outcome` when its input can be refused, carrying each refusal and its code, as NodaTime's patterns return a `ParseResult`.
+A value rebuilt from what we stored is built by `FromValue`, which trusts its input and returns the value itself.
+A `Parse` that returns the value itself throws, and belongs only to a type that implements .NET's `IParsable` so a framework can bind it.
+A `Try` method never throws: it returns a `bool`, with anything it finds in an `out` parameter.
+
+DO:
+
+```csharp
+public static Outcome<PatrolRoute> Parse(string? route)
+public static Outcome<PatrolWindow> Create(LocalTime localStartAt, Period length)
+public static PatrolRoute FromValue(string route)
+```
+
+DON'T:
+
+```csharp
+public static Outcome<PatrolWindow> Parse(LocalTime localStartAt, Period length)
+public static PatrolRoute TryParse(string? route)
+```
+
 ### _Prefer to match class name and file name_
 
 For simplicity and code navigation keep the class name and the file name the same.
@@ -244,3 +316,43 @@ For simplicity and code navigation keep the class name and the file name the sam
 ### _Prefer to match namespace to the folder structure_
 
 For simplicity and code navigation keep the namespace declaration consistent to the folder structure.
+
+## Web APIs
+
+### _Describe an endpoint by what it does_
+
+An endpoint's `SUMMARY` is its short name, passed to `WithSummary`.
+Its `DESCRIPTION` is one sentence in the present tense with no subject, passed to `WithDescription`.
+The sentence names the operation and its resource in the API's own nouns: `Retrieves` one, `Lists` many, and `Creates`, `Updates` or `Destroys` one.
+An endpoint under `me` names its user as the authenticated user.
+The sentence holds no conditions, fields, defaults or workings, so it stays true until the operation itself changes.
+
+DO:
+
+```csharp
+public const string SUMMARY = "Get my patrol summaries";
+public const string DESCRIPTION = "Lists the authenticated user's patrols across all cities.";
+```
+
+DON'T:
+
+```csharp
+public const string DISPLAY_NAME = "Get my patrol summaries";
+public const string DESCRIPTION = "Retrieves the patrols I planned with Alfred, newest first, with their routes and costs.";
+```
+
+### _Describe an API by its responsibility_
+
+An API's document description is one sentence, in the form `<Name> API: <responsibility>.`, and never lists its resources or endpoints.
+
+DO:
+
+```csharp
+public const string DESCRIPTION = "Patrols API: plans patrols and records who answered each alert.";
+```
+
+DON'T:
+
+```csharp
+public const string DESCRIPTION = "Patrols API: my patrols, routes and alerts, and a city's watch rota.";
+```
