@@ -9,7 +9,7 @@ Read the whole unit as it will stand, not only the diff.
 
 1. Which aggregate owns each change, and is the method on it?
 2. Do the aggregates' folders still depend one way, counting every type but `Identifier<T>`?
-3. Does any property, field or event copy a fact another aggregate or service holds, other than the terms its record was made on?
+3. Does any property, field or event copy a fact another aggregate or service holds, other than the terms its record was offered or made on and the parties they bind?
 4. Does any method need "the world" as an input, rather than the aggregates it reads to decide?
 
 ## Vocabulary

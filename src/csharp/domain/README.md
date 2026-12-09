@@ -65,8 +65,8 @@ public static Outcome<Alert> RaiseForPatrol(Authority by, Patrol patrol, RaiseAl
 ### _Give each fact one owner_
 
 A property never copies a fact another aggregate or service holds; another service's facts arrive as projections.
-A record keeps the terms it was offered or made on, and the parties they bind, as its own facts.
-An event carries facts its producer owns, never another aggregate's verdict or a conclusion the reader can derive.
+A record keeps, as its own facts, the terms it was offered or made on and the parties they bind, fixed when it is made.
+An event carries facts its producer owns, including the terms of a record it makes, never another aggregate's verdict or a conclusion the reader can derive.
 
 DO:
 
@@ -86,8 +86,8 @@ stop.Provider = patrol.Provider;
 
 A root method changes the fact it is named for and the parts it owns, such as creating its own child.
 A reaction or policy that a use case could order, skip or do later is its own method, called by the application step.
-A method that needs "the world", such as a repository, a clock or a service, as an input has the wrong boundary.
-Aggregates a behaviour reads to decide are its inputs, in its parameters record.
+A method that needs "the world", such as a repository, a clock or an injected service, as an input has the wrong boundary.
+Aggregates a behaviour reads to decide are its inputs.
 
 ### _Name a behaviour by the change to itself_
 
@@ -116,7 +116,7 @@ DO:
 var stop = TryGetStop(parameters.StopId, out var held)
         ? held with { VisitedAt = parameters.At }
         : PatrolStop.For(parameters);
-var applied = Apply(new PatrolStopVisited()
+return Apply(new PatrolStopVisited()
 {
     OccurredAt = parameters.At,
     PatrolId = Id,
@@ -207,7 +207,7 @@ A check of an input against the aggregate's own state is a state rule.
 A behaviour asked for the state it is already in succeeds with no event.
 It refuses anything else it cannot do, and never succeeds for something not done.
 A repeated or redelivered call creates nothing new.
-Creation is keyed by the caller's or provider's id, or by a parent's pointer or a unique natural key saved in the same unit of work.
+Creation is keyed by the caller's or provider's id, or by a parent's pointer or a natural key under a unique index, either saved in the same unit of work as the record.
 
 ### _Lift a rule only through an input that names it_
 
@@ -286,7 +286,7 @@ public static Outcome<PatrolWindow> Create(Duration minimumNotice, Duration howF
 ### _Let a policy answer its question_
 
 A policy is a value that decides; callers ask it and never read its fields.
-A static `<Concept>Policies` class holds a concept's constants, such as its limits and defaults, and nothing else.
+A static class named `<Concept>Policies` holds a concept's constants, such as its limits and defaults, and nothing else.
 
 DO:
 
@@ -356,7 +356,7 @@ public static readonly PatrolWindow UNSET = new() { ... };
 
 A concept has one word across the domain, the database and the docs.
 A word another aggregate uses for something else is not reused, and a word another layer owns is not taken (`Request` belongs to commands and HTTP).
-A name another service publishes keeps its words, `Request` included.
+A concept another service publishes keeps that service's name in our code, `Request` included.
 
 ### _Name a user by the record's verb_
 
@@ -432,8 +432,31 @@ return Outcome.Fail($"Patrol [{Id}] has no stop [{parameters.StopId}].");
 
 ### _Return outcomes, never chain them_
 
-A step that can fail returns `Outcome` or `Outcome<T>` and is checked with an early return.
-Exceptions are not thrown for a caller's input, and outcomes are not composed with lambda combinators.
+A step that can fail returns `Outcome` or `Outcome<T>`.
+A step with more work after it is checked with an early return.
+A method's last step returns its outcome as it stands: `return Apply(...)`, or `Match` when the method returns what it made.
+No step that can fail runs inside another step's lambda, and exceptions are not thrown for a caller's input.
+
+DO:
+
+```csharp
+var applied = patrol.Apply(new PatrolStarted() { ... });
+return applied.Match(
+    onSuccess: () => Outcome.Ok(patrol),
+    onFailures: Outcome.Fail<Patrol>);
+```
+
+DON'T:
+
+```csharp
+var applied = patrol.Apply(new PatrolStarted() { ... });
+if (applied.HasFailed)
+{
+    return Outcome.Fail<Patrol>(applied.Failures);
+}
+
+return Outcome.Ok(patrol);
+```
 
 ## Reading shape
 
@@ -528,6 +551,7 @@ if (stops.Count == 0)
 ### _Name the value before returning it_
 
 A method assigns its result to a named local before `return`, so it can be inspected while debugging.
+An outcome from `Apply` or `Match` is returned as it stands.
 A nullable says "none yet", never a sentinel such as `Instant.MaxValue`.
 
 ### _Comment only what the code cannot say_

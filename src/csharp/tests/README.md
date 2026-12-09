@@ -23,8 +23,11 @@ Patrols
 ### _Build data in the test factories_
 
 Test data comes from the `TestHelpers` factories, never from private helpers in a test class.
-A factory keeps one way in, and builds its inputs from snapshots, never from the system under test.
-A lifecycle spec arranges through the behaviours it walks, and never discards the outcome one returns.
+Each aggregate has a factory of its own, holding its snapshots, parameters and lifecycle helpers.
+A factory keeps one way in, and builds its inputs from snapshots.
+It calls the system under test only in a lifecycle helper, which walks behaviours and fails loudly when one is refused.
+A spec's starting state comes from a snapshot, unless the spec checks a derived value through its lifecycle.
+Such a spec arranges through the behaviours it walks, and never discards an outcome one returns.
 
 ### _Use the Batman universe for data_
 
@@ -72,6 +75,24 @@ DON'T:
 ```csharp
 // ACT
 var outcome = sut.End(AuthorityTestFactory.ForUser(BRUCE_WAYNE), PatrolTestFactory.GenerateEndParameters(at: DateTimeTestFactory.GetAMondayAsInstant()));
+```
+
+### _Run a spec over every value as a theory_
+
+A spec over every value of an enum is a `[Theory]` fed by `[MemberData]` from a factory's `TheoryData`, so ACT calls the method for one value.
+The list holds every value the method takes but the zero one, which a spec of its own covers.
+
+```csharp
+[Theory]
+[MemberData(nameof(PatrolTestFactory.ListDistricts), MemberType = typeof(PatrolTestFactory))]
+public void GivenAnyDistrict_WhenInvoked_ThenAssignsAWatchtower(District district)
+{
+    // ACT
+    var watchtower = Watchtowers.For(district);
+
+    // ASSERT
+    Assert.NotNull(watchtower);
+}
 ```
 
 ### _Name a snapshot beside its aggregate_

@@ -263,8 +263,8 @@ A time value's name says which kind of time it holds, and keeps that name from t
 | Kind | Name | Example |
 | --- | --- | --- |
 | A moment | ends in `At` | `CreatedAt`, `StartAt`, `ExpiresAt` |
-| A revision, a point in a record's history | ends in `Revision` | `PatrolRevision`, `AppliedRevision` |
 | The moment an operation takes effect | `At`, beside the `by` who acts | `Confirm(by: authority, at: now)` |
+| A revision, a point in a record's history | ends in `Revision` | `PatrolRevision`, `AppliedRevision` |
 | A wall-clock value, read in a time zone | the moment's name prefixed with `Local` | `LocalDate`, `LocalStartAt` |
 | A time zone | `TimeZone`, an IANA name | `"Europe/London"` |
 | A length as a number | ends in `In` and its unit | `GranularityInMinutes` |
