@@ -26,6 +26,7 @@ Read the whole unit as it will stand, not only the diff.
 3. Does each method apply one event, once, after building every record?
 4. Is the guard order authority, inputs, convergence, then state rules?
 5. Does a repeated call converge, and is every success something actually done?
+6. Does every root loaded from a snapshot keep its `Revision` through `FromSnapshot`, `ToSnapshot`, its entity, and both its insert and its update?
 
 ## Signatures
 

@@ -176,6 +176,34 @@ A method's file holds that method only.
 An aggregate root's only non-public method is `When`.
 Logic used by one method stays inline in it; logic shared by several is public behaviour on the type that owns the concept.
 
+### _Keep the revision through every load and save_
+
+A root loaded from a snapshot keeps its `Revision`.
+Its snapshot holds a required `Revision`, `FromSnapshot` and `ToSnapshot` carry it, and its entity stores it in a required column written on insert and update.
+The domain test project's `DomainTests.Roots` fails for a root whose snapshot does not require it.
+A root built by `FromProjection` keeps no revision of its own.
+
+DO:
+
+```csharp
+public sealed record PatrolSnapshot
+{
+    public required Guid ETag { get; init; }
+    public required Revision Revision { get; init; }
+    public required Identifier<Patrol> Id { get; init; }
+}
+```
+
+DON'T:
+
+```csharp
+public sealed record PatrolSnapshot
+{
+    public required Guid ETag { get; init; }
+    public required Identifier<Patrol> Id { get; init; }
+}
+```
+
 ## Behaviours
 
 ### _Authorise first, in the behaviour's own terms_
