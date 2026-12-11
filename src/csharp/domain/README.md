@@ -174,6 +174,7 @@ A part's transitions are small public methods on the part (a stop is visited, a 
 An aggregate root is one partial file per public method (`Patrol.Assign.cs`).
 A method's file holds that method only.
 An aggregate root's only non-public method is `When`.
+The one exception is a behaviour that only another aggregate may call, which is `internal`.
 Logic used by one method stays inline in it; logic shared by several is public behaviour on the type that owns the concept.
 
 ### _Keep the revision through every load and save_
