@@ -324,6 +324,7 @@ For simplicity and code navigation keep the namespace declaration consistent to 
 An endpoint's `SUMMARY` is its short name, passed to `WithSummary`.
 Its `DESCRIPTION` is one sentence in the present tense with no subject, passed to `WithDescription`.
 The sentence names the operation and its resource in the API's own nouns: `Retrieves` one, `Lists` many, and `Creates`, `Updates` or `Destroys` one.
+Any other operation names itself by its own verb, such as `Opens`, `Refunds` or `Archives`, and never by one of those five.
 An endpoint under `me` names its user as the authenticated user.
 The sentence holds no conditions, fields, defaults or workings, so it stays true until the operation itself changes.
 
@@ -332,6 +333,9 @@ DO:
 ```csharp
 public const string SUMMARY = "Get my patrol summaries";
 public const string DESCRIPTION = "Lists the authenticated user's patrols across all cities.";
+
+public const string SUMMARY = "Dispatch my patrol";
+public const string DESCRIPTION = "Dispatches one of the authenticated user's patrols.";
 ```
 
 DON'T:
@@ -339,6 +343,9 @@ DON'T:
 ```csharp
 public const string DISPLAY_NAME = "Get my patrol summaries";
 public const string DESCRIPTION = "Retrieves the patrols I planned with Alfred, newest first, with their routes and costs.";
+
+public const string SUMMARY = "Dispatch my patrol";
+public const string DESCRIPTION = "Updates one of the authenticated user's patrols to dispatched.";
 ```
 
 ### _Describe an API by its responsibility_
