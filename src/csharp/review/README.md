@@ -12,6 +12,15 @@ Read the whole unit as it will stand, not only the diff.
 3. Does any property, field or event copy a fact another aggregate or service holds, other than the terms its record was offered or made on and the parties they bind?
 4. Does any method need "the world" as an input, rather than the aggregates it reads to decide?
 
+## Design
+
+1. Does each handler read as one main path, with edge cases carried through it?
+2. Is any cross-cutting work repeated in handlers that a behaviour or middleware could hold?
+3. Is any switch over a kind repeated, and does it decide behaviour or only translate?
+4. Is any status question asked in more than one method?
+5. If a new kind of anything the change touches were added, which files would change, and does each need to?
+6. Where a pattern is proposed, what branch, switch or copy does it remove today?
+
 ## Vocabulary
 
 1. Which fact is computed in more than one place, and what is its name?
