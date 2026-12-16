@@ -146,10 +146,11 @@ An event's fields are what `When` sets or what the change happened with.
 Old and new pairs belong only on events whose subject is the change (`…Changed`, `…Rescheduled`).
 An event carries no field kept for an application step to read.
 
-### _Keep stored children in the root's own dictionaries_
+### _Keep stored children in the root's own collections_
 
-An aggregate stores its children in private `SortedDictionary` fields keyed by their identity, exposed as read-only collections.
+An aggregate stores its children with an identity in private `SortedDictionary` fields keyed by that identity, exposed as read-only collections.
 `When` sets each record its event carries, by identity, and replaces a collection only when the event carries the whole of it.
+A child with no identity, which no act or read addresses on its own, is a value: keep values in a private `List<T>`, or a `HashSet<T>` where order and repeats mean nothing, and replace the whole collection from the event that carries it.
 A wrapper type around a collection is an input to a behaviour, never stored state.
 
 DO:
@@ -157,6 +158,9 @@ DO:
 ```csharp
 private readonly SortedDictionary<Identifier<PatrolStop>, PatrolStop> _stops = [];
 public IReadOnlyCollection<PatrolStop> Stops { get => _stops.Values; }
+
+private readonly List<PatrolWindow> _windows = [];
+public IReadOnlyList<PatrolWindow> Windows { get => _windows; }
 ```
 
 DON'T:
