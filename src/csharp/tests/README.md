@@ -20,6 +20,33 @@ Patrols
 \   PatrolTests.End.cs
 ```
 
+### _Set test fields in the constructor_
+
+A test class declares its fields without a value, and its constructor sets each one.
+
+DO:
+
+```csharp
+public partial class DispatchPatrolCommandHandlerTests
+{
+    private readonly IPatrolsReadRepository _patrolsReadRepository;
+
+    public DispatchPatrolCommandHandlerTests()
+    {
+        _patrolsReadRepository = Substitute.For<IPatrolsReadRepository>();
+    }
+}
+```
+
+DON'T:
+
+```csharp
+public partial class DispatchPatrolCommandHandlerTests
+{
+    private readonly IPatrolsReadRepository _patrolsReadRepository = Substitute.For<IPatrolsReadRepository>();
+}
+```
+
 ### _Build data in the test factories_
 
 Test data comes from the `TestHelpers` factories, never from private helpers in a test class.

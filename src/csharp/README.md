@@ -5,6 +5,8 @@ _A mostly reasonable approach to C#._
 1. [Basic Rules](#basic-rules)
 2. [Formatting](#formatting)
 3. [Naming](#naming)
+4. [Web APIs](#web-apis)
+5. [Databases](#databases)
 
 > __TIP:__ Use the [.editorconfig](.editorconfig) file to maintain consistency
 
@@ -92,6 +94,30 @@ internal class Worker
 ### _Prefer spaces for indentation_
 
 ### _Prefer an indent size of 4_
+
+### _Keep a string whole_
+
+Wrap a line past 150 characters at its arguments, and leave a string that runs past the limit on one line.
+
+DO:
+
+```csharp
+Log.Error(
+    "Batmobile [{batmobile}] was reported [{status}] at revision [{revision}], which contradicts its last patrol; keeping its last patrol and recording the revision.",
+    batmobile.Id,
+    report.Status,
+    report.Revision);
+```
+
+DON'T:
+
+```csharp
+Log.Error("Batmobile [{batmobile}] was reported [{status}] at revision [{revision}], "
+          + "which contradicts its last patrol; keeping its last patrol and recording the revision.",
+    batmobile.Id,
+    report.Status,
+    report.Revision);
+```
 
 ### _Prefer one class per file_
 
@@ -400,3 +426,49 @@ DON'T:
 ```csharp
 public const string DESCRIPTION = "Patrols API: my patrols, routes and alerts, and a city's watch rota.";
 ```
+
+### _Keep parameter models to data_
+
+A parameters or body type holds what the caller sent, and a mapping extension turns it into the application's types.
+
+DO:
+
+```csharp
+internal static class GetPatrolsParametersMappings
+{
+    public static PatrolArea? ToPatrolArea(this GetPatrolsParameters parameters)
+    {
+        return parameters.District is null ? null : PatrolArea.FromValue(parameters.District);
+    }
+}
+```
+
+DON'T:
+
+```csharp
+internal sealed record GetPatrolsParameters
+{
+    public string? District { get; init; }
+
+    public PatrolArea? GetPatrolArea()
+    {
+        return District is null ? null : PatrolArea.FromValue(District);
+    }
+}
+```
+
+## Databases
+
+### _Reference a database only when a query needs it_
+
+`Infrastructure.EF` references a database's own package only when one of its queries uses a feature that package provides.
+Every other database concern stays in the project named after the database, such as `Infrastructure.EF.Postgres`.
+
+### _Search words through a search table_
+
+Text people search by word has a table of its own, one row per item found, holding its text ready to match.
+A read repository joins that table through `Search(searchTerm)`, and never matches words against the item's own columns.
+
+### _Store a normalised column only for a query that reads it_
+
+A column holding a normalised copy of another exists only while a query filters or sorts by it.
