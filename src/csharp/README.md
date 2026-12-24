@@ -173,6 +173,43 @@ using Foo;
 using Foo.Baz;
 ```
 
+### _Avoid using aliases_
+
+Where two types share a name, qualify the one that clashes at the point of use.
+
+DO:
+
+```csharp
+using com.batmobile.v1;
+
+namespace Batmobile.Infrastructure.Kafka;
+
+internal static class GadgetMappings
+{
+    public static Domain.Gadgets.Gadget ToGadget(this Gadget gadget)
+    {
+        return Domain.Gadgets.Gadget.FromValue(gadget.name);
+    }
+}
+```
+
+DON'T:
+
+```csharp
+using com.batmobile.v1;
+using DomainGadget = Batmobile.Domain.Gadgets.Gadget;
+
+namespace Batmobile.Infrastructure.Kafka;
+
+internal static class GadgetMappings
+{
+    public static DomainGadget ToGadget(this Gadget gadget)
+    {
+        return DomainGadget.FromValue(gadget.name);
+    }
+}
+```
+
 ## Naming
 
 ### _Casing_
