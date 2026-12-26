@@ -472,3 +472,10 @@ A read repository joins that table through `Search(searchTerm)`, and never match
 ### _Store a normalised column only for a query that reads it_
 
 A column holding a normalised copy of another exists only while a query filters or sorts by it.
+
+### _Give a paged list its own summary_
+
+A paged list returns a `PatrolSummary` holding only what a row needs, never a whole snapshot.
+`FetchPagedSummariesAsync` sits beside `FetchSingleAsync` in the same read repository and shares its filter.
+It reads the page's rows in one query, which also works out any count or latest status.
+A list has its own read repository and filter only when it asks a different question, such as the patrols still ahead.
